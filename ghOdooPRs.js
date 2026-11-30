@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Odoo PR
 // @namespace    http://tampermonkey.net/
-// @version      1.5
+// @version      1.6
 // @description  Improve GitHub Odoo PR by adding links and buttons to useful features like Odoo Tasks and Runbot.
 // @author       Syozik
 // @match        https://github.com/odoo*
@@ -53,16 +53,17 @@ const keys = {
         }
     });
     // Add the buttons.
-    const headerSelector = '.gh-header-meta, .gh-header-sticky.is-stuck, [class*="PageHeader-Description"], [class*=" PullRequestHeaderSummary"]';
-    waitForKeyElements(headerSelector, header => {
+    const headerSelector = '.gh-header-meta, .gh-header-sticky.is-stuck, [class*="PageHeader-Description"], [class*=" PullRequestHeaderSummary"], [class*="stickyHeader__"]';
+    waitForKeyElements(headerSelector, (header) => {
         const buttons = []
         // Strip the origin from the head ref.
-        let branch = header.querySelectorAll('[class*=" prc-BranchName"]')[1].innerText;
+        const branchEl = header.querySelectorAll('[class*=" prc-BranchName"]')[1];
+        let branch = branchEl.innerText;
         if (branch.includes(':')) {
             [, branch] = branch.split(':');
         }
         // Update clipboard button to use branch name instead of head ref.
-        const clipboardButton = header.querySelector("[class^='prc-Button'], [class*=' prc-Button']");
+        const clipboardButton = branchEl.parentElement.querySelector("[class^='prc-Button'], [class*=' prc-Button']");
         clipboardButton.addEventListener("click", () => {
             requestAnimationFrame(() => (navigator.clipboard.writeText(branch)));
         });
