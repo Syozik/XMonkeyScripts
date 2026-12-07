@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Odoo PR
 // @namespace    http://tampermonkey.net/
-// @version      1.6
+// @version      1.7
 // @description  Improve GitHub Odoo PR by adding links and buttons to useful features like Odoo Tasks and Runbot.
 // @author       Syozik
 // @match        https://github.com/odoo*
@@ -41,7 +41,7 @@ const keys = {
     'use strict';
     // Get task IDs and turn them into links.
     const ids = {};
-    const taskIDSelector = '.comment p, .comment h1, .comment h2, .comment h3, .comment h4, .comment h5, .comment h6, .comment li, .commit-desc > pre';
+    const taskIDSelector = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li'].map((tag) => `.markdown-body ${tag}`).join(', ') + ', .commit-desc > pre';
     waitForKeyElements(taskIDSelector, (el) => {
         for (const key of Object.keys(keys)) {
             const matches = el.innerHTML.matchAll(keys[key].regex);
@@ -58,6 +58,10 @@ const keys = {
         const buttons = []
         // Strip the origin from the head ref.
         const branchEl = header.querySelectorAll('[class*=" prc-BranchName"]')[1];
+        // The mini sticky header has no branch names.
+        if (!branchEl) {
+            return;
+        }
         let branch = branchEl.innerText;
         if (branch.includes(':')) {
             [, branch] = branch.split(':');
